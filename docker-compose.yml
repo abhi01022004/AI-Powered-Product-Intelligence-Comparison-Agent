@@ -1,0 +1,63 @@
+services:
+  api:
+    build: ./services/api
+    env_file: .env
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./services/api:/app
+      - ./shared:/shared
+    depends_on:
+      - postgres
+
+  crawler:
+    build: ./services/crawler
+    env_file: .env
+    volumes:
+      - ./services/crawler:/app
+      - ./shared:/shared
+    depends_on:
+      - postgres
+
+  matching:
+    build: ./services/matching
+    env_file: .env
+    volumes:
+      - ./services/matching:/app
+      - ./shared:/shared
+    depends_on:
+      - postgres
+
+  sentiment:
+    build: ./services/sentiment
+    env_file: .env
+    volumes:
+      - ./services/sentiment:/app
+      - ./shared:/shared
+    depends_on:
+      - postgres
+
+  frontend:
+    build: ./frontend
+    env_file: .env
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/app
+    command: ["npm", "run", "dev", "--", "--host"]
+
+  postgres:
+    image: postgres:16-alpine
+    env_file: .env
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - db_data:/var/lib/postgresql/data
+      - ./shared/sql/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+
+volumes:
+  db_data:
